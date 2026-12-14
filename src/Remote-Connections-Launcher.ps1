@@ -1622,9 +1622,18 @@ STYLES
 '@
 
 function Set-Status([string]$Text, [string]$Tone = 'Soft') {
+    <# The line at the bottom. Good news (such as "Opening ...") clears itself after 10 seconds, so it isn't
+       still there after the connection is closed; problems stay until the next message. #>
     if (-not $script:UI) { return }
     $script:UI.TxtStatus.Text = $Text
     $script:UI.TxtStatus.Foreground = Get-Brush $Tone
+    if (-not $script:StatusTimer) {
+        $script:StatusTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:StatusTimer.Interval = [TimeSpan]::FromSeconds(10)
+        $script:StatusTimer.Add_Tick({ $script:StatusTimer.Stop(); $script:UI.TxtStatus.Text = '' })
+    }
+    $script:StatusTimer.Stop()
+    if ($Text -and $Tone -in 'Good', 'Soft') { $script:StatusTimer.Start() }
 }
 function Invoke-Safely([scriptblock]$Action) {
     try { & $Action }
