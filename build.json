@@ -1,0 +1,21 @@
+{
+  "AppName": "Remote Connections Launcher",
+  "EntryScript": "src\\Remote-Connections-Launcher.ps1",
+  "Icon": "assets\\Remote-Connections-Launcher.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for opening your Remote Desktop, VNC, SSH and WinSCP connections from one list",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Remote-Connections-Launcher.ps1": "src\\Remote-Connections-Launcher.ps1",
+      "New-RemoteConnectionsLauncherShortcut.ps1": "src\\New-RemoteConnectionsLauncherShortcut.ps1",
+      "Remote Connections Launcher.cmd": "release\\Remote Connections Launcher.cmd",
+      "assets\\Remote-Connections-Launcher.ico": "assets\\Remote-Connections-Launcher.ico",
+      "assets\\Remote-Connections-Launcher.png": "assets\\Remote-Connections-Launcher.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-RemoteConnectionsLauncherShortcut.ps1"
+  }
+}
