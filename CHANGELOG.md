@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.01] - 2026-12-25
+
+### Changed
+- **Help** now names every button: Add a connection, Add ticked, Copy address and the Favourite (always at the top) tick box.
+
 ## [1.00] - 2026-12-14
 First release.
 

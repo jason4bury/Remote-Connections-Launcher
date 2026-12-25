@@ -31,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Remote Connections Launcher v<version>".
 $script:AppName     = 'Remote Connections Launcher'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for opening your Remote Desktop, VNC, SSH and WinSCP connections from one list'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Remote-Connections-Launcher'
@@ -614,12 +614,12 @@ WHAT IT DOES
 Remote Connections Launcher keeps all your Remote Desktop, VNC, SSH and WinSCP connections in one list, and opens each one with the right program in one go. A dot on each one shows whether the computer is on, and Wake it can switch on a computer that's set up for Wake-on-LAN.
 
 ADDING A CONNECTION
-Add connection (or Ctrl+N) opens a form: a name for it, how to connect (Remote Desktop, VNC, SSH or WinSCP), the computer's name or IP address, and the user name. Leave the port empty for the usual one (3389 for Remote Desktop, 5900 for VNC, 22 for SSH and SFTP). A group (such as Home or Work) lets you show one group at a time.
+Add connection (or Ctrl+N) opens a form: a name for it, how to connect (Remote Desktop, VNC, SSH or WinSCP), the computer's name or IP address, and the user name. Leave the port empty for the usual one (3389 for Remote Desktop, 5900 for VNC, 22 for SSH and SFTP). A group (such as Home or Work) lets you show one group at a time. Tick Favourite (always at the top) to keep it at the top of the list. When the list is empty, Add a connection does the same as Add connection.
 For Remote Desktop you can choose full screen or a window size, and whether to use all your monitors. For WinSCP you choose the type (SFTP, SCP, FTP, FTPS or WebDAV) and a folder to open; or type the name of a site you've saved in WinSCP, and WinSCP opens it with all its own settings.
 Add a copy makes a new connection from the one you've picked, so the same computer can be on the list with Remote Desktop and WinSCP, say.
 
 BRINGING THEM IN
-Bring in adds connections this PC already knows about: the sites saved in WinSCP, the computers Remote Desktop Connection has connected to, or .rdp files. You tick the ones to add; ones already on the list can't be ticked. Nothing is changed in WinSCP or Remote Desktop.
+Bring in adds connections this PC already knows about: the sites saved in WinSCP, the computers Remote Desktop Connection has connected to, or .rdp files. You tick the ones to add, then press Add ticked; ones already on the list can't be ticked. Nothing is changed in WinSCP or Remote Desktop.
 
 PASSWORDS
 No passwords are kept here. Remote Desktop, WinSCP, SSH and your VNC viewer ask for them, or remember them, as they always do.
@@ -635,6 +635,7 @@ Put a computer's network card address (such as 00-11-22-33-44-55) in its details
 
 THE LIST
 The tabs show every connection, or just one kind. Favourites are always at the top; Sort puts the rest by name, most used, last opened or group. Find shows only the connections with all the words you type; Clear empties it.
+Copy address copies the picked connection's address (such as you@server or you@server:2222) so you can paste it somewhere else.
 
 EXPORT AND BACKUP
 Backup saves the list as a spreadsheet that opens in Excel, or saves everything in one zip, and Restore puts a backup back, saving what you had first.
