@@ -31,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Remote Connections Launcher v<version>".
 $script:AppName     = 'Remote Connections Launcher'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for opening your Remote Desktop, VNC, SSH and WinSCP connections from one list'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Remote-Connections-Launcher'
@@ -139,7 +139,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # deliberate: the Windows light/dark setting cannot be read, so the light look
         }
         default { return $false }
     }
@@ -933,7 +933,7 @@ $script:KnockScript = {
     try {
         $t = $c.ConnectAsync($HostName, [int]$Port)
         if ($t.Wait([int]$Ms) -and $c.Connected) { return 'On' } else { return 'Off' }
-    } catch { return 'Off' } finally { $c.Close() }
+    } catch { return 'Off' } finally { $c.Close() }  # deliberate: runs in a background runspace (no log there); no answer means Off
 }
 function Start-OnlineCheck {
     <# Checks every connection (or the ones given) at once; the list updates as the answers come. #>
@@ -954,7 +954,7 @@ function Receive-OnlineCheck {
     $done = @($script:CheckJobs | Where-Object { $_.Handle.IsCompleted })
     foreach ($j in $done) {
         $r = 'Off'
-        try { $o = $j.PS.EndInvoke($j.Handle); if (@($o).Count) { $r = [string]@($o)[-1] } } catch { $r = 'Off' }
+        try { $o = $j.PS.EndInvoke($j.Handle); if (@($o).Count) { $r = [string]@($o)[-1] } } catch { $r = 'Off' }  # deliberate: a check that failed counts as Off; this runs from a timer
         $j.PS.Dispose()
         $script:Online[$j.Id] = $r
         $script:CheckJobs.Remove($j)
