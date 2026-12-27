@@ -31,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Remote Connections Launcher v<version>".
 $script:AppName     = 'Remote Connections Launcher'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for opening your Remote Desktop, VNC, SSH and WinSCP connections from one list'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Remote-Connections-Launcher'
@@ -610,63 +610,119 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Remote Connections Launcher keeps all your Remote Desktop, VNC, SSH and WinSCP connections in one list, and opens each one with the right program in one go. A dot on each one shows whether the computer is on, and Wake it can switch on a computer that's set up for Wake-on-LAN.
-
-ADDING A CONNECTION
-Add connection (or Ctrl+N) opens a form: a name for it, how to connect (Remote Desktop, VNC, SSH or WinSCP), the computer's name or IP address, and the user name. Leave the port empty for the usual one (3389 for Remote Desktop, 5900 for VNC, 22 for SSH and SFTP). A group (such as Home or Work) lets you show one group at a time. Tick Favourite (always at the top) to keep it at the top of the list. When the list is empty, Add a connection does the same as Add connection.
-For Remote Desktop you can choose full screen or a window size, and whether to use all your monitors. For WinSCP you choose the type (SFTP, SCP, FTP, FTPS or WebDAV) and a folder to open; or type the name of a site you've saved in WinSCP, and WinSCP opens it with all its own settings.
-Add a copy makes a new connection from the one you've picked, so the same computer can be on the list with Remote Desktop and WinSCP, say.
-
-BRINGING THEM IN
+## Adding a connection
+Add connection (or Ctrl+N) opens a form: a name for it, how to connect (Remote Desktop, VNC, SSH or WinSCP), the computer's name or IP address, and the user name. When the list is empty, Add a connection does the same as Add connection.
+- Leave the port empty for the usual one (3389 for Remote Desktop, 5900 for VNC, 22 for SSH and SFTP).
+- A group (such as Home or Work) lets you show one group at a time. Tick Favourite (always at the top) to keep it at the top of the list.
+- For Remote Desktop you can choose full screen or a window size, and whether to use all your monitors.
+- For WinSCP you choose the type (SFTP, SCP, FTP, FTPS or WebDAV) and a folder to open; or type the name of a site you've saved in WinSCP, and WinSCP opens it with all its own settings.
+- Add a copy makes a new connection from the one you've picked, so the same computer can be on the list with Remote Desktop and WinSCP, say.
+## Bringing them in
 Bring in adds connections this PC already knows about: the sites saved in WinSCP, the computers Remote Desktop Connection has connected to, or .rdp files. You tick the ones to add, then press Add ticked; ones already on the list can't be ticked. Nothing is changed in WinSCP or Remote Desktop.
-
-PASSWORDS
+## Passwords
 No passwords are kept here. Remote Desktop, WinSCP, SSH and your VNC viewer ask for them, or remember them, as they always do.
 
-OPENING ONE
-Double-click a connection, press Enter, or pick it and press Open. Remote Desktop uses Windows' own Remote Desktop Connection. SSH opens in Windows Terminal when it's there (Settings can give it a window of its own). VNC uses the first viewer found: TightVNC, RealVNC, TigerVNC or UltraVNC; Settings can choose another. WinSCP needs WinSCP installed (winscp.net).
-
-IS IT ON?
+=== Connecting
+## Opening one
+Double-click a connection, press Enter, or pick it and press Open.
+- Remote Desktop uses Windows' own Remote Desktop Connection.
+- SSH opens in Windows Terminal when it's there (Settings can give it a window of its own).
+- VNC uses the first viewer found: TightVNC, RealVNC, TigerVNC or UltraVNC; Settings can choose another.
+- WinSCP needs WinSCP installed (winscp.net).
+## Is it on?
 When the app opens, and when you press Check who's on (or F5), it knocks quickly on each computer's port. A green dot means it answered; a grey one means it didn't (it may be off, asleep, or not let that program in). Settings can turn off the check at start.
-
-WAKE IT
+## Wake it
 Put a computer's network card address (such as 00-11-22-33-44-55) in its details and Wake it sends the Wake-on-LAN call to switch it on. The computer has to have Wake-on-LAN turned on, and be on the same network. The app looks again after 30 and 90 seconds to see if it's on.
+## The list
+- The tabs show every connection, or just one kind.
+- Favourites are always at the top; Sort puts the rest by name, most used, last opened or group.
+- Find shows only the connections with all the words you type; Clear empties it.
+- Copy address copies the picked connection's address (such as you@server or you@server:2222) so you can paste it somewhere else.
 
-THE LIST
-The tabs show every connection, or just one kind. Favourites are always at the top; Sort puts the rest by name, most used, last opened or group. Find shows only the connections with all the words you type; Clear empties it.
-Copy address copies the picked connection's address (such as you@server or you@server:2222) so you can paste it somewhere else.
-
-EXPORT AND BACKUP
+=== More
+## Export and backup
 Backup saves the list as a spreadsheet that opens in Excel, or saves everything in one zip, and Restore puts a backup back, saving what you had first.
-
-WHERE YOUR LIST IS KEPT
+## Where your list is kept
 Everything is kept on this PC in %APPDATA%\Remote Connections Launcher: connections.json, settings.json, the .rdp files it makes for Remote Desktop and the Backups folder. About shows the full path.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="720" Height="660" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="21" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $tb = $w.FindName('HelpText')
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        if ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($line -cmatch '^[A-Z][A-Z ,?]+$') { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
